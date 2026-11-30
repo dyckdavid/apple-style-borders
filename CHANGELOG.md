@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0
+
+### OBS Studio 33
+
+- CI builds libobs from OBS Studio **33.0.3** with obs-deps **2026-10-23**.
+- macOS runner is `macos-26` with Xcode 26.5. Windows runner is `windows-2025-vs2026` (Visual Studio 2026, Windows SDK 10.0.26100). Ubuntu packages are built on `ubuntu-26.04` against the OBS PPA.
+- Windows installer and zip use the OBS 33 ProgramData layout (`plugins\<name>\<name>.dll` next to `data\`) and remove a previous copy from `Program Files\obs-studio`. The legacy `bin\64bit` copy is still included.
+- Linux packages install to `obs-modules/plugins` and keep the legacy `obs-plugins` paths.
+- Backdrop image loading uses `gs_image_file_ex` on OBS 33 and `gs_image_file4` when building against older headers.
+
 ## 1.4.0
 
 ### Arch Linux & Omarchy

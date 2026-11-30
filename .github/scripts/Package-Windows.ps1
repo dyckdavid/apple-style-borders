@@ -109,11 +109,9 @@ function Package {
 
         Install-InnoSetup
 
-        # Remap ProgramData-style layout to OBS application layout for the installer
-        New-Item -ItemType Directory -Path "${ProjectRoot}/release/Package/obs-plugins" -Force | Out-Null
-        New-Item -ItemType Directory -Path "${ProjectRoot}/release/Package/data/obs-plugins/${ProductName}" -Force | Out-Null
-        Copy-Item -Path "${PluginReleaseDir}/bin/*" -Destination "${ProjectRoot}/release/Package/obs-plugins" -Recurse -Force
-        Copy-Item -Path "${PluginReleaseDir}/data/*" -Destination "${ProjectRoot}/release/Package/data/obs-plugins/${ProductName}" -Recurse -Force
+        # Installer copies this tree into %ProgramData%\obs-studio\plugins
+        # (OBS 33 layout: <plugin>\<plugin>.dll next to data\, plus legacy bin\64bit).
+        Copy-Item -Path $PluginReleaseDir -Destination "${ProjectRoot}/release/Package" -Recurse -Force
 
         Push-Location -Stack BuildTemp
         Ensure-Location -Path "${ProjectRoot}/release"

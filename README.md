@@ -2,7 +2,7 @@
 
 macOS-inspired visuals for OBS Studio: window chrome, Picture-in-Picture, light and dark backdrops, and streaming polish filters/sources.
 
-**Version 1.4.0** — built on the official [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate) CMake + CI layout. Requires **OBS Studio 30+**.
+**Version 1.5.0** — built on the official [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate) CMake + CI layout. Release builds require **OBS Studio 33+**.
 
 ### Filters
 
@@ -48,10 +48,12 @@ If macOS warns that the installer is from an unidentified developer (unsigned CI
 
 1. Download the **`.exe`** installer.
 2. Double-click it and follow the prompts.
-3. The installer looks up your OBS Studio folder from the Windows registry. Confirm or browse to the folder that contains `bin\64bit\obs64.exe` (usually `C:\Program Files\obs-studio`).
+3. The installer places the plugin in the OBS 33 folder  
+   `C:\ProgramData\obs-studio\plugins\obs-apple-borders\`  
+   (`obs-apple-borders.dll` next to `data\`). It also removes an older copy from `C:\Program Files\obs-studio` if one is there.
 4. Finish the installer, then restart OBS Studio.
 
-A **`.zip`** is also published if you prefer to copy files yourself.
+A **`.zip`** is also published. Close OBS, then copy the `obs-apple-borders` folder into `C:\ProgramData\obs-studio\plugins\`. For a portable OBS install, copy that same folder into the portable `plugins` directory instead. Portable mode does not load plugins from ProgramData.
 
 ### Linux (Ubuntu / Debian)
 
@@ -61,13 +63,13 @@ A **`.zip`** is also published if you prefer to copy files yourself.
 
 ### Arch Linux & Omarchy
 
-Omarchy is Arch-based and typically runs OBS under **Hyprland / Wayland**. This plugin’s Arch package installs into the same paths Arch’s `obs-studio` package uses, so it loads the same way on X11 or Wayland.
+Omarchy is Arch-based and typically runs OBS under **Hyprland / Wayland**. The package installs the OBS 33 plugin paths and the older `obs-plugins` paths, so it loads the same way on X11 or Wayland.
 
 1. Download the **`.pkg.tar.zst`** from [Releases](https://github.com/dyckdavid/obs-apple-borders/releases).
 2. Double-click it in your file manager (opens the graphical package installer), **or** run:
 
 ```bash
-sudo pacman -U obs-apple-borders-1.4.0-x86_64.pkg.tar.zst
+sudo pacman -U obs-apple-borders-1.5.0-x86_64.pkg.tar.zst
 ```
 
 3. Fully quit OBS Studio, then open it again.
@@ -76,8 +78,10 @@ Installed files:
 
 | Path | Contents |
 |------|----------|
-| `/usr/lib/obs-plugins/obs-apple-borders.so` | Plugin module |
-| `/usr/share/obs/obs-plugins/obs-apple-borders/` | Effects, locale, backgrounds |
+| `/usr/lib/obs-modules/plugins/obs-apple-borders.so` | Plugin module (OBS 33) |
+| `/usr/share/obs/obs-modules/plugins/obs-apple-borders/` | Effects, locale, backgrounds |
+| `/usr/lib/obs-plugins/obs-apple-borders.so` | Same module, legacy path OBS 33 still loads |
+| `/usr/share/obs/obs-plugins/obs-apple-borders/` | Same data, legacy path |
 
 AUR-ready PKGBUILDs live in [`packaging/arch/`](packaging/arch/) (source build + `-bin` that uses the release asset).
 
@@ -96,10 +100,10 @@ AUR-ready PKGBUILDs live in [`packaging/arch/`](packaging/arch/) (source build +
 Push a version tag to publish a draft GitHub Release with all installers attached:
 
 ```text
-v1.4.0
+v1.5.0
 ```
 
-Also accepted: `1.4.0`, and prerelease forms like `v1.4.0-beta1` / `v1.4.0-rc1`.
+Also accepted: `1.5.0`, and prerelease forms like `v1.5.0-beta1` / `v1.5.0-rc1`.
 
 Attached artifacts typically include:
 
@@ -141,9 +145,9 @@ Notarization is attempted on version tags (`v*.*.*`) when Apple ID secrets are p
 
 | Tool | Notes |
 |------|--------|
-| **OBS Studio** 30+ | Runtime |
-| **CMake** 3.28+ | Plugin template |
-| **Ninja** / **Xcode 16** / **VS 2022** | Platform toolchain |
+| **OBS Studio** 33+ | Runtime for release builds. A source build follows the `libobs` you compile against. |
+| **CMake** 3.28+ | Plugin template. Windows CI uses CMake that knows the Visual Studio 2026 generator. |
+| **Ninja** / **Xcode 26.5** / **VS 2026** | Platform toolchain. macOS and Windows CI build libobs from OBS Studio 33.0.3. |
 | **libobs** | OBS deps, Homebrew, or `libobs-dev` / OBS PPA / Arch `obs-studio` |
 
 ### Linux (Ubuntu)
@@ -211,7 +215,15 @@ obs-apple-borders/
 
 ## Compatibility
 
-Scene collections from v1.2.x / v1.3.x keep working: filter/source **IDs** and existing **setting keys** are unchanged. New chrome keys (per-corner radius, gradient border, shadow presets, extra border styles) use defaults when absent.
+Scene collections from v1.2.x through v1.4.x keep working: filter/source **IDs** and existing **setting keys** are unchanged.
+
+Release binaries are built against OBS Studio 33.0.3. OBS 33 still loads older plugin folders, but those locations are marked Legacy and Program Files plugins stop loading in OBS 34. This package uses the OBS 33 locations:
+
+- **Windows:** `C:\ProgramData\obs-studio\plugins\obs-apple-borders\obs-apple-borders.dll` with `data\` beside it. A copy also sits in `bin\64bit\` so OBS 33 can still find it in the previous ProgramData layout.
+- **Linux:** `/usr/lib/obs-modules/plugins/` and `/usr/share/obs/obs-modules/plugins/`, with the same files also installed under the older `obs-plugins` paths.
+- **macOS:** unchanged, `~/Library/Application Support/obs-studio/plugins/obs-apple-borders.plugin`.
+
+Backdrop images use `gs_image_file_ex` when the installed `libobs` headers provide it (OBS 33) and `gs_image_file4` otherwise.
 
 ---
 

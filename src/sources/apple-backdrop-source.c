@@ -11,6 +11,78 @@
 
 #include <plugin-support.h>
 
+#ifndef APPLE_GS_IMAGE_FILE_EX
+#define APPLE_GS_IMAGE_FILE_EX 0
+#endif
+
+#if APPLE_GS_IMAGE_FILE_EX
+typedef gs_image_file_ex_t apple_image_t;
+#else
+typedef gs_image_file4_t apple_image_t;
+#endif
+
+static void apple_image_init(apple_image_t *image, const char *path)
+{
+#if APPLE_GS_IMAGE_FILE_EX
+	gs_image_file_ex_init(image, path, GS_IMAGE_ALPHA_PREMULTIPLY);
+	obs_enter_graphics();
+	gs_image_file_ex_init_texture(image);
+	obs_leave_graphics();
+#else
+	gs_image_file4_init(image, path, GS_IMAGE_ALPHA_PREMULTIPLY);
+	obs_enter_graphics();
+	gs_image_file4_init_texture(image);
+	obs_leave_graphics();
+#endif
+}
+
+static void apple_image_free(apple_image_t *image)
+{
+	obs_enter_graphics();
+#if APPLE_GS_IMAGE_FILE_EX
+	gs_image_file_ex_free(image);
+#else
+	gs_image_file4_free(image);
+#endif
+	obs_leave_graphics();
+}
+
+static bool apple_image_is_loaded(const apple_image_t *image)
+{
+#if APPLE_GS_IMAGE_FILE_EX
+	return image->loaded;
+#else
+	return image->image3.image2.image.loaded;
+#endif
+}
+
+static uint32_t apple_image_cx(const apple_image_t *image)
+{
+#if APPLE_GS_IMAGE_FILE_EX
+	return image->cx;
+#else
+	return image->image3.image2.image.cx;
+#endif
+}
+
+static uint32_t apple_image_cy(const apple_image_t *image)
+{
+#if APPLE_GS_IMAGE_FILE_EX
+	return image->cy;
+#else
+	return image->image3.image2.image.cy;
+#endif
+}
+
+static gs_texture_t *apple_image_texture(const apple_image_t *image)
+{
+#if APPLE_GS_IMAGE_FILE_EX
+	return image->texture;
+#else
+	return image->image3.image2.image.texture;
+#endif
+}
+
 struct backdrop_preset {
 	const char *id;
 	const char *file;
@@ -38,7 +110,7 @@ static const struct backdrop_preset PRESETS[] = {
 
 struct apple_backdrop_data {
 	obs_source_t *source;
-	gs_image_file4_t image;
+	apple_image_t image;
 	char *preset_id;
 	char *loaded_path;
 	uint32_t cx;
@@ -62,9 +134,7 @@ static const struct backdrop_preset *find_preset(const char *id)
 
 static void apple_backdrop_unload_image(struct apple_backdrop_data *ctx)
 {
-	obs_enter_graphics();
-	gs_image_file4_free(&ctx->image);
-	obs_leave_graphics();
+	apple_image_free(&ctx->image);
 	bfree(ctx->loaded_path);
 	ctx->loaded_path = NULL;
 	ctx->image_loaded = false;
@@ -90,23 +160,17 @@ static void apple_backdrop_load_image(struct apple_backdrop_data *ctx, const cha
 
 	apple_backdrop_unload_image(ctx);
 
-	gs_image_file4_init(&ctx->image, path, GS_IMAGE_ALPHA_PREMULTIPLY);
+	apple_image_init(&ctx->image, path);
 
-	obs_enter_graphics();
-	gs_image_file4_init_texture(&ctx->image);
-	obs_leave_graphics();
-
-	if (!ctx->image.image3.image2.image.loaded) {
+	if (!apple_image_is_loaded(&ctx->image)) {
 		obs_log(LOG_ERROR, "failed to load backdrop %s", path);
-		obs_enter_graphics();
-		gs_image_file4_free(&ctx->image);
-		obs_leave_graphics();
+		apple_image_free(&ctx->image);
 		bfree(path);
 		return;
 	}
 
-	ctx->cx = ctx->image.image3.image2.image.cx;
-	ctx->cy = ctx->image.image3.image2.image.cy;
+	ctx->cx = apple_image_cx(&ctx->image);
+	ctx->cy = apple_image_cy(&ctx->image);
 	if (ctx->cx == 0)
 		ctx->cx = 1920;
 	if (ctx->cy == 0)
@@ -195,7 +259,7 @@ static void apple_backdrop_render(void *data, gs_effect_t *effect)
 	if (!ctx->image_loaded)
 		return;
 
-	tex = ctx->image.image3.image2.image.texture;
+	tex = apple_image_texture(&ctx->image);
 	if (!tex)
 		return;
 

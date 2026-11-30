@@ -4,7 +4,7 @@
 
 pkgname=obs-apple-borders-bin
 _pkgname=obs-apple-borders
-pkgver=1.4.0
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="Apple-styled borders, PiP, and backdrops for OBS Studio (prebuilt)"
 arch=('x86_64')

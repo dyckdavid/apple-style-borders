@@ -22,8 +22,18 @@ function(set_target_properties_plugin target)
 
   set_target_properties(${target} PROPERTIES VERSION 0 SOVERSION ${PLUGIN_VERSION})
 
+  # OBS 33 loads <plugin>/<plugin>.dll beside data/. OBS 30.1–33 also load the
+  # legacy ProgramData layout under bin/64bit. Ship both so 33 is not marked Legacy
+  # and still finds the module if only the older folder is scanned.
+  install(TARGETS ${target} RUNTIME DESTINATION "${target}" LIBRARY DESTINATION "${target}")
   install(TARGETS ${target} RUNTIME DESTINATION "${target}/bin/64bit" LIBRARY DESTINATION "${target}/bin/64bit")
 
+  install(
+    FILES "$<TARGET_PDB_FILE:${target}>"
+    CONFIGURATIONS RelWithDebInfo Debug Release
+    DESTINATION "${target}"
+    OPTIONAL
+  )
   install(
     FILES "$<TARGET_PDB_FILE:${target}>"
     CONFIGURATIONS RelWithDebInfo Debug Release

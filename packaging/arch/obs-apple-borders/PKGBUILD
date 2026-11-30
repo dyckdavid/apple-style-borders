@@ -1,12 +1,14 @@
 # Maintainer: David Dyck <dyckdavid@users.noreply.github.com>
 # Builds from source against Arch's obs-studio (Wayland/Hyprland-friendly).
 #
-# Install paths (match Arch OBS):
+# Install paths (OBS 33, plus the legacy paths OBS 33 still loads):
+#   /usr/lib/obs-modules/plugins/obs-apple-borders.so
+#   /usr/share/obs/obs-modules/plugins/obs-apple-borders/
 #   /usr/lib/obs-plugins/obs-apple-borders.so
 #   /usr/share/obs/obs-plugins/obs-apple-borders/
 
 pkgname=obs-apple-borders
-pkgver=1.4.0
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="Apple-styled borders, PiP, backdrops, and polish filters for OBS Studio"
 arch=('x86_64' 'aarch64')

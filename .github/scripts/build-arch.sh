@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build obs-apple-borders inside Arch Linux and produce a .pkg.tar.zst
-# Install layout matches Arch OBS: /usr/lib/obs-plugins + /usr/share/obs/obs-plugins
+# Install layout matches OBS 33 and the legacy paths OBS 33 still loads:
+#   /usr/lib/obs-modules/plugins + /usr/share/obs/obs-modules/plugins
+#   /usr/lib/obs-plugins + /usr/share/obs/obs-plugins
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -56,9 +58,27 @@ echo "::group::Stage install tree"
 DESTDIR="${PKG_ROOT}" cmake --install "${BUILD_DIR}"
 install -Dm644 "${ROOT}/LICENSE" "${PKG_ROOT}/usr/share/licenses/${PRODUCT_NAME}/LICENSE"
 
-# Sanity: Arch OBS load paths
-if ! find "${PKG_ROOT}/usr/lib/obs-plugins" -maxdepth 1 -type f \( -name "${PRODUCT_NAME}.so" -o -name "${PRODUCT_NAME}.so.*" \) | grep -q .; then
-  echo "Missing plugin .so under /usr/lib/obs-plugins" >&2
+# Some CMake MODULE installs keep a versioned SONAME; OBS loads the unversioned name.
+link_unversioned_so() {
+  local dir="$1"
+  if [[ -e "${dir}/${PRODUCT_NAME}.so" ]]; then
+    return 0
+  fi
+  local so
+  so="$(find "${dir}" -maxdepth 1 -type f -name "${PRODUCT_NAME}.so.*" -print -quit)"
+  if [[ -z "${so}" ]]; then
+    echo "Missing plugin .so under ${dir#"${PKG_ROOT}"}" >&2
+    find "${PKG_ROOT}" -type f | sort >&2
+    exit 1
+  fi
+  ln -s "$(basename "${so}")" "${dir}/${PRODUCT_NAME}.so"
+}
+
+link_unversioned_so "${PKG_ROOT}/usr/lib/obs-modules/plugins"
+link_unversioned_so "${PKG_ROOT}/usr/lib/obs-plugins"
+
+if [[ ! -d "${PKG_ROOT}/usr/share/obs/obs-modules/plugins/${PRODUCT_NAME}" ]]; then
+  echo "Missing plugin data under /usr/share/obs/obs-modules/plugins/${PRODUCT_NAME}" >&2
   find "${PKG_ROOT}" -type f | sort >&2
   exit 1
 fi
@@ -66,12 +86,6 @@ if [[ ! -d "${PKG_ROOT}/usr/share/obs/obs-plugins/${PRODUCT_NAME}" ]]; then
   echo "Missing plugin data under /usr/share/obs/obs-plugins/${PRODUCT_NAME}" >&2
   find "${PKG_ROOT}" -type f | sort >&2
   exit 1
-fi
-
-# Some CMake MODULE installs keep a versioned SONAME; OBS loads the unversioned name
-if [[ ! -e "${PKG_ROOT}/usr/lib/obs-plugins/${PRODUCT_NAME}.so" ]]; then
-  so="$(find "${PKG_ROOT}/usr/lib/obs-plugins" -maxdepth 1 -type f -name "${PRODUCT_NAME}.so.*" | head -n1)"
-  ln -s "$(basename "${so}")" "${PKG_ROOT}/usr/lib/obs-plugins/${PRODUCT_NAME}.so"
 fi
 echo "::endgroup::"
 
@@ -110,6 +124,7 @@ echo "::endgroup::"
   echo "### Arch package"
   echo ""
   echo "- File: \`$(basename "${PKG_FILE}")\`"
-  echo "- Plugin: \`/usr/lib/obs-plugins/${PRODUCT_NAME}.so\`"
-  echo "- Data: \`/usr/share/obs/obs-plugins/${PRODUCT_NAME}/\`"
+  echo "- Plugin: \`/usr/lib/obs-modules/plugins/${PRODUCT_NAME}.so\`"
+  echo "- Data: \`/usr/share/obs/obs-modules/plugins/${PRODUCT_NAME}/\`"
+  echo "- Legacy plugin: \`/usr/lib/obs-plugins/${PRODUCT_NAME}.so\`"
 } >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
