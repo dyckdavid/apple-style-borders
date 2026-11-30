@@ -15,7 +15,7 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/dyckdavid/obs-apple-borders"
 license=('MIT')
 depends=('obs-studio')
-makedepends=('cmake' 'ninja' 'git')
+makedepends=('cmake' 'ninja' 'git' 'simde')
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')
 

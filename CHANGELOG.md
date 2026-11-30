@@ -9,6 +9,7 @@
 - Windows installer and zip use the OBS 33 ProgramData layout (`plugins\<name>\<name>.dll` next to `data\`) and remove a previous copy from `Program Files\obs-studio`. The legacy `bin\64bit` copy is still included.
 - Linux packages install to `obs-modules/plugins` and keep the legacy `obs-plugins` paths.
 - Backdrop image loading uses `gs_image_file_ex` on OBS 33 and `gs_image_file4` when building against older headers.
+- Arch builds install the `simde` headers that OBS 33’s `libobs` package now requires.
 
 ## 1.4.0
 

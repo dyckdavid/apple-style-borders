@@ -30,6 +30,7 @@ pacman -Syu --noconfirm --needed \
   libx11 \
   libglvnd \
   mesa \
+  simde \
   obs-studio
 echo "::endgroup::"
 
