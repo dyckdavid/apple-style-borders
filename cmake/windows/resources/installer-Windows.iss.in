@@ -1,4 +1,5 @@
 #define MyAppName "@CMAKE_PROJECT_NAME@"
+#define MyAppDisplayName "@PLUGIN_DISPLAY_NAME@"
 #define MyAppVersion "@CMAKE_PROJECT_VERSION@"
 #define MyAppPublisher "@PLUGIN_AUTHOR@"
 #define MyAppURL "@PLUGIN_WEBSITE@"
@@ -6,7 +7,7 @@
 [Setup]
 ; Unique ID for this plugin installer (from buildspec.json uuids.windowsApp)
 AppId={{@UUID_APP@}}
-AppName={#MyAppName}
+AppName={#MyAppDisplayName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
@@ -15,7 +16,7 @@ AppUpdatesURL={#MyAppURL}
 ; OBS 33 loads third-party plugins from ProgramData, not Program Files.
 DefaultDirName={commonappdata}\obs-studio\plugins
 AppendDefaultDirName=no
-DefaultGroupName={#MyAppName}
+DefaultGroupName={#MyAppDisplayName}
 OutputBaseFilename={#MyAppName}-{#MyAppVersion}-windows-x64-Installer
 Compression=lzma
 SolidCompression=yes
@@ -40,4 +41,4 @@ Type: filesandordirs; Name: "{commonpf64}\obs-studio\data\obs-plugins\{#MyAppNam
 Source: "..\release\Package\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{cm:ProgramOnTheWeb,{#MyAppName}}"; Filename: "{#MyAppURL}"
+Name: "{group}\{cm:ProgramOnTheWeb,{#MyAppDisplayName}}"; Filename: "{#MyAppURL}"

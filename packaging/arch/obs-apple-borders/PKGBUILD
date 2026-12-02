@@ -10,7 +10,7 @@
 pkgname=obs-apple-borders
 pkgver=1.5.0
 pkgrel=1
-pkgdesc="Apple-styled borders, PiP, backdrops, and polish filters for OBS Studio"
+pkgdesc="Apple Style Borders — Apple-styled borders, PiP, backdrops, and polish filters for OBS Studio"
 arch=('x86_64' 'aarch64')
 url="https://github.com/dyckdavid/obs-apple-borders"
 license=('MIT')

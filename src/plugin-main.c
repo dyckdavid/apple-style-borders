@@ -1,5 +1,5 @@
 /*
- * OBS Apple Borders
+ * Apple Style Borders
  * macOS-styled rounded borders, PiP, backdrops, and polish filters/sources.
  *
  * MIT License
@@ -27,7 +27,7 @@ MODULE_EXPORT const char *obs_module_description(void)
 
 MODULE_EXPORT const char *obs_module_name(void)
 {
-	return "OBS Apple Borders";
+	return "Apple Style Borders";
 }
 
 bool obs_module_load(void)

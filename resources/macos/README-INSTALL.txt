@@ -1,4 +1,4 @@
-OBS Apple Borders — macOS install
+Apple Style Borders — macOS install
 =================================
 
 1. Double-click the .pkg installer in this disk image.

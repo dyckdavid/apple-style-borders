@@ -1,8 +1,12 @@
-# OBS Apple Borders
+# Apple Style Borders
 
 macOS-inspired visuals for OBS Studio: window chrome, Picture-in-Picture, light and dark backdrops, and streaming polish filters/sources.
 
 **Version 1.5.0** — built on the official [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate) CMake + CI layout. Release builds require **OBS Studio 33+**.
+
+### AI assistance
+
+This plugin was built with AI coding assistance (Cursor). David Dyck directed the design and reviewed and tested the code.
 
 ### Filters
 
@@ -21,6 +25,8 @@ macOS-inspired visuals for OBS Studio: window chrome, Picture-in-Picture, light 
 | **Apple Backdrop** | Bundled Apple-style light and dark panel JPG presets. |
 | **Apple Lower Third** | Frosted rounded bar with accent, style presets, and title/subtitle text. |
 | **Apple Soft Gradient** | Procedural multi-hue animated soft mesh gradient. |
+
+The user-facing product name is **Apple Style Borders**. The internal module id, binary, and install folder remain `obs-apple-borders`, so existing installs and scene collections keep working.
 
 Stable plugin IDs (do not rename — existing scenes depend on them):
 

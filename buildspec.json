@@ -37,7 +37,7 @@
         }
     },
     "name": "obs-apple-borders",
-    "displayName": "OBS Apple Borders",
+    "displayName": "Apple Style Borders",
     "version": "1.5.0",
     "author": "David Dyck",
     "website": "https://github.com/dyckdavid/obs-apple-borders",

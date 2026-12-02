@@ -94,8 +94,10 @@ package() {
 
   local product_name
   local product_version
+  local product_display_name
   read -r product_name product_version <<< \
     "$(jq -r '. | {name, version} | join(" ")' ${buildspec_file})"
+  product_display_name="$(jq -r '.displayName // .name' ${buildspec_file})"
 
   local output_name="${product_name}-${product_version}-${host_os}-universal"
 
@@ -162,11 +164,11 @@ package() {
     if [[ -f ${project_root}/resources/macos/README-INSTALL.txt ]] {
       cp ${project_root}/resources/macos/README-INSTALL.txt ${dmg_root}/README.txt
     } else {
-      print -R "Double-click the .pkg to install OBS Apple Borders into your user OBS plugins folder, then restart OBS." > ${dmg_root}/README.txt
+      print -R "Double-click the .pkg to install ${product_display_name} into your user OBS Studio plugins folder, then restart OBS Studio." > ${dmg_root}/README.txt
     }
     rm -f ${project_root}/release/${output_name}.dmg
     hdiutil create \
-      -volname "OBS Apple Borders ${product_version}" \
+      -volname "${product_display_name} ${product_version}" \
       -srcfolder ${dmg_root} \
       -ov -format UDZO \
       ${project_root}/release/${output_name}.dmg

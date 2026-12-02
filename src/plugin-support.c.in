@@ -1,5 +1,5 @@
 /*
- * OBS Apple Borders — shared logging helpers
+ * Apple Style Borders — shared logging helpers
  * MIT License
  */
 

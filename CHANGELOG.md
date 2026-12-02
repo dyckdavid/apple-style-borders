@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Renamed the user-facing product to **Apple Style Borders** (the internal module id `obs-apple-borders` is unchanged).
+- Documented AI coding assistance in the README.
+
 ## 1.5.0
 
 ### OBS Studio 33
